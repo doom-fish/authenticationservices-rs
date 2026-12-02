@@ -98,7 +98,7 @@ final class AuthServicesCallbackContext {
     }
 }
 
-final class AuthServicesAsyncResult<T> {
+final class AuthServicesPendingResult<T> {
     private let lock = NSLock()
     private let semaphore = DispatchSemaphore(value: 0)
     private var result: Result<T, Error>?
@@ -107,7 +107,7 @@ final class AuthServicesAsyncResult<T> {
     func complete(_ newResult: Result<T, Error>) {
         lock.lock()
         defer { lock.unlock() }
-        guard !abandoned else { return }
+        guard !abandoned, result == nil else { return }
         result = newResult
         semaphore.signal()
     }
@@ -152,23 +152,18 @@ final class AuthServicesRequestUse {
     }
 }
 
-func authservicesBlockOnAsync<T>(
+func authservicesBlockOnCompletion<T>(
     timeoutSeconds: Int = 30,
-    work: @escaping () async throws -> T,
-    onSuccess: @escaping (T) -> Void,
-    onError: @escaping (Error) -> Void
+    work: @escaping (@escaping (Result<T, Error>) -> Void) -> Void,
+    onSuccess: (T) -> Void,
+    onError: (Error) -> Void
 ) -> Int32 {
-    let pending = AuthServicesAsyncResult<T>()
-    let task = Task {
-        do {
-            pending.complete(.success(try await work()))
-        } catch {
-            pending.complete(.failure(error))
-        }
+    let pending = AuthServicesPendingResult<T>()
+    DispatchQueue.global().async {
+        work { pending.complete($0) }
     }
     guard let result = pending.wait(seconds: timeoutSeconds) else {
-        task.cancel()
-        onError(AuthServicesBridgeError.timedOut("AuthenticationServices operation timed out and was cancelled"))
+        onError(AuthServicesBridgeError.timedOut("AuthenticationServices operation timed out"))
         return AUTHSERVICES_TIMED_OUT
     }
     switch result {
