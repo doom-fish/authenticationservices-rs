@@ -208,19 +208,15 @@ private func authservicesCredentialIdentityStoreCall(
     _ outError: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?,
     _ operation: @escaping (@escaping (Bool, Error?) -> Void) -> Void
 ) -> Int32 {
-    authservicesBlockOnAsync(
-        work: {
-            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-                operation { success, error in
-                    if success {
-                        continuation.resume()
-                    } else {
-                        continuation.resume(
-                            throwing: error ?? AuthServicesBridgeError.unknown(
-                                "AuthenticationServices reported a failure without an error"
-                            )
-                        )
-                    }
+    authservicesBlockOnCompletion(
+        work: { complete in
+            operation { success, error in
+                if success {
+                    complete(.success(()))
+                } else {
+                    complete(.failure(error ?? AuthServicesBridgeError.unknown(
+                        "AuthenticationServices reported a failure without an error"
+                    )))
                 }
             }
         },
@@ -241,9 +237,11 @@ public func authservices_credential_identity_store_state_json(
     _ outError: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?
 ) -> UnsafeMutablePointer<CChar>? {
     var payloadJson: UnsafeMutablePointer<CChar>?
-    let status = authservicesBlockOnAsync(
-        work: {
-            await ASCredentialIdentityStore.shared.state()
+    let status = authservicesBlockOnCompletion(
+        work: { complete in
+            ASCredentialIdentityStore.shared.getState { state in
+                complete(.success(state))
+            }
         },
         onSuccess: { state in
             payloadJson = authservicesCopyJSON(
@@ -371,12 +369,14 @@ public func authservices_credential_identity_store_identities_json(
         return nil
     }
     var payloadJson: UnsafeMutablePointer<CChar>?
-    let status = authservicesBlockOnAsync(
-        work: {
-            await ASCredentialIdentityStore.shared.credentialIdentities(
+    let status = authservicesBlockOnCompletion(
+        work: { complete in
+            ASCredentialIdentityStore.shared.__getCredentialIdentities(
                 forService: serviceIdentifier,
                 credentialIdentityTypes: identityTypes
-            )
+            ) { identities in
+                complete(.success(identities))
+            }
         },
         onSuccess: { identities in
             payloadJson = authservicesCopyJSON(identities.compactMap(authservicesCredentialIdentityPayload))

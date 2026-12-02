@@ -223,9 +223,13 @@ public func authservices_apple_id_provider_credential_state_json(
     let provider = ASAuthorizationAppleIDProvider()
     let userIDString = String(cString: userID)
     var stateJson: UnsafeMutablePointer<CChar>?
-    let status = authservicesBlockOnAsync(
-        work: {
-            try await provider.credentialState(forUserID: userIDString)
+    let status = authservicesBlockOnCompletion(
+        work: { complete in
+            provider.getCredentialState(forUserID: userIDString) { state, error in
+                withExtendedLifetime(provider) {
+                    complete(error.map(Result.failure) ?? .success(state))
+                }
+            }
         },
         onSuccess: { state in
             stateJson = authservicesCopyJSON(

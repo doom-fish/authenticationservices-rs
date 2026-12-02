@@ -33,6 +33,20 @@ Without `full`, the only dependency is `doom-fish-utils`, and the crate contains
 - Newer APIs are checked at run time and return `AuthenticationServicesError::NotSupported` on older systems: `ASAuthorizationController` request options need macOS 13, `client_data` needs macOS 13.5 for passkeys and macOS 14.4 for security keys, passkey credential identities need macOS 14, listing credential identities and HTTPS web-session callbacks need macOS 14.4, the security-key `appID` needs macOS 14.5, one-time-code credential identities and the passkey `requestStyle` need macOS 15, and app service identifiers and display names on credential identities need macOS 26.2.
 - Cancelling an authorization controller needs macOS 13; on macOS 12 `AuthorizationGuard::cancel` returns `NotSupported`. Large-blob inputs need macOS 14 and PRF inputs macOS 15; on older systems a request that sets them returns `NotSupported`, and the matching outputs are `None`.
 
+Build an `x86_64` macOS binary with a deployment target of macOS 12.0 or later. Rust builds
+`x86_64` macOS binaries for macOS 10.12 by default. With that target, the binary loads the Swift runtime
+through `@rpath` and stops at launch with an error such as
+`Library not loaded: @rpath/libswiftCore.dylib`. Set `MACOSX_DEPLOYMENT_TARGET=12.0` in the
+environment, or set it for the project in `.cargo/config.toml`:
+
+```toml
+[env]
+MACOSX_DEPLOYMENT_TARGET = "12.0"
+```
+
+Cargo does not link the binary again when only this variable changes, so run `cargo clean`
+after you set it.
+
 ## Entitlements
 
 - Passkey requests need an associated-domains `webcredentials:` entry for the relying party, and Sign in with Apple needs the Sign in with Apple capability.
