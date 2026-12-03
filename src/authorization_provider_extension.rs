@@ -665,7 +665,7 @@ impl ProviderExtensionLoginManager {
         }
     }
 
-    pub fn user_needs_reauthentication(&mut self) {
+    pub const fn user_needs_reauthentication(&mut self) {
         self.user_registered = false;
     }
 

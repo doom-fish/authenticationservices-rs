@@ -498,7 +498,7 @@ impl CredentialProviderViewController {
         &self.extension_context
     }
 
-    pub fn extension_context_mut(&mut self) -> &mut CredentialProviderExtensionContext {
+    pub const fn extension_context_mut(&mut self) -> &mut CredentialProviderExtensionContext {
         &mut self.extension_context
     }
 

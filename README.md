@@ -29,7 +29,7 @@ Without `full`, the only dependency is `doom-fish-utils`, and the crate contains
 
 ## Requirements
 
-- macOS 12 or newer (the Swift bridge's deployment target) and Rust 1.82 or newer.
+- macOS 12 or newer (the Swift bridge's deployment target) and Rust 1.83 or newer.
 - Newer APIs are checked at run time and return `AuthenticationServicesError::NotSupported` on older systems: `ASAuthorizationController` request options need macOS 13, `client_data` needs macOS 13.5 for passkeys and macOS 14.4 for security keys, passkey credential identities need macOS 14, listing credential identities and HTTPS web-session callbacks need macOS 14.4, the security-key `appID` needs macOS 14.5, one-time-code credential identities and the passkey `requestStyle` need macOS 15, and app service identifiers and display names on credential identities need macOS 26.2.
 - Cancelling an authorization controller needs macOS 13; on macOS 12 `AuthorizationGuard::cancel` returns `NotSupported`. Large-blob inputs need macOS 14 and PRF inputs macOS 15; on older systems a request that sets them returns `NotSupported`, and the matching outputs are `None`.
 

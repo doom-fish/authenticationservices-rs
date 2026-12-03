@@ -253,11 +253,11 @@ impl WebBrowserPublicKeyCredentialManager {
         self.device_configured_for_passkeys
     }
 
-    pub fn set_device_configured_for_passkeys(&mut self, configured: bool) {
+    pub const fn set_device_configured_for_passkeys(&mut self, configured: bool) {
         self.device_configured_for_passkeys = configured;
     }
 
-    pub fn request_authorization_for_public_key_credentials(
+    pub const fn request_authorization_for_public_key_credentials(
         &mut self,
         authorization_state: WebBrowserPublicKeyCredentialManagerAuthorizationState,
     ) -> WebBrowserPublicKeyCredentialManagerAuthorizationState {
@@ -376,7 +376,7 @@ impl WebAuthenticationSessionWebBrowserSessionManager {
         Self::default()
     }
 
-    pub fn set_session_handler_present(&mut self, present: bool) {
+    pub const fn set_session_handler_present(&mut self, present: bool) {
         self.session_handler_present = present;
     }
 
